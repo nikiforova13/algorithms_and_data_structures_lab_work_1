@@ -2,11 +2,11 @@
 Модуль для реализации циклического списка
 """
 
-from node import Node
+from app.node import Node
 
 
 class CircularList:
-    """Циклический список для представления многочлена"""
+    """Циклический список для представления последовательности символов"""
     
     def __init__(self):
         self.head = None
@@ -15,59 +15,36 @@ class CircularList:
         """Проверка на пустоту списка"""
         return self.head is None
     
-    def add_element(self, coefficient, degree):
-        """Добавление элемента в циклический список"""
-        if coefficient == 0:
-            return
-        
-        new_node = Node(coefficient, degree)
+    def add_element(self, data):
+        """Добавление элемента в конец циклического списка"""
+        new_node = Node(data)
         
         if self.head is None:
             self.head = new_node
             new_node.next = self.head  # Замыкаем в цикл
             return
         
-        # Если новый элемент имеет большую степень, вставляем в начало
-        if degree > self.head.degree:
-            new_node.next = self.head
-            # Находим последний элемент и обновляем его ссылку
-            last = self.head
-            while last.next != self.head:
-                last = last.next
-            last.next = new_node
-            self.head = new_node
-            return
+        # Находим последний элемент
+        last = self.head
+        while last.next != self.head:
+            last = last.next
         
-        # Ищем место для вставки
-        current = self.head
-        while current.next != self.head and current.next.degree > degree:
-            current = current.next
-        
-        # Если элемент с такой степенью уже существует
-        if current.degree == degree:
-            current.coefficient += coefficient
-            if current.coefficient == 0:
-                self.remove_element(degree)
-        elif current.next != self.head and current.next.degree == degree:
-            current.next.coefficient += coefficient
-            if current.next.coefficient == 0:
-                self.remove_element(degree)
-        else:
-            new_node.next = current.next
-            current.next = new_node
+        # Добавляем новый элемент в конец
+        last.next = new_node
+        new_node.next = self.head  # Замыкаем цикл
     
-    def remove_element(self, degree):
-        """Удаление элемента по степени"""
+    def remove_element(self, data):
+        """Удаление первого вхождения элемента"""
         if self.head is None:
             return
         
         # Если удаляем единственный элемент
-        if self.head.next == self.head and self.head.degree == degree:
+        if self.head.next == self.head and self.head.data == data:
             self.head = None
             return
         
         # Если удаляем голову
-        if self.head.degree == degree:
+        if self.head.data == data:
             # Находим последний элемент
             last = self.head
             while last.next != self.head:
@@ -79,67 +56,40 @@ class CircularList:
         # Ищем элемент для удаления
         current = self.head
         while current.next != self.head:
-            if current.next.degree == degree:
+            if current.next.data == data:
                 current.next = current.next.next
                 return
             current = current.next
     
     def display(self):
-        """Вывод многочлена на экран"""
+        """Вывод списка на экран"""
         if self.head is None:
-            print("0")
+            print("Список пуст")
             return
         
-        terms = []
+        elements = []
         current = self.head
         while True:
-            coeff = current.coefficient
-            deg = current.degree
-            
-            if coeff == 0:
-                current = current.next
-                if current == self.head:
-                    break
-                continue
-            
-            if deg == 0:
-                terms.append(f"{coeff}")
-            elif deg == 1:
-                if coeff == 1:
-                    terms.append("x")
-                elif coeff == -1:
-                    terms.append("-x")
-                else:
-                    terms.append(f"{coeff}x")
-            else:
-                if coeff == 1:
-                    terms.append(f"x^{deg}")
-                elif coeff == -1:
-                    terms.append(f"-x^{deg}")
-                else:
-                    terms.append(f"{coeff}x^{deg}")
-            
+            elements.append(str(current.data))
             current = current.next
             if current == self.head:
                 break
         
-        if not terms:
-            print("0")
-        else:
-            result = " + ".join(terms).replace(" + -", " - ")
-            print(result)
+        print(" ".join(elements))
+        print(f"Длина списка: {len(elements)}")
     
-    def display_with_degrees(self):
-        """Вывод многочлена с явным указанием степеней"""
+    def display_detailed(self):
+        """Вывод списка с указанием позиций"""
         if self.head is None:
-            print("Многочлен: 0")
+            print("Список пуст")
             return
         
-        print("Многочлен:")
+        print("Список (циклический):")
         current = self.head
+        position = 0
         while True:
-            print(f"  Коэффициент: {current.coefficient}, Степень: {current.degree}")
+            print(f"  Позиция {position}: '{current.data}'")
             current = current.next
+            position += 1
             if current == self.head:
                 break
-

@@ -1,107 +1,88 @@
 """
 Главный модуль программы
 Лабораторная работа по алгоритмам и структурам данных
-Вариант 4: Сложение многочленов
+Вариант 3: Поиск символов, входящих по одному разу
 Линейный односвязный список
 """
 
-from app.polynomial import add_polynomials
-from app.ui import input_polynomial, menu_add_remove
+from app.sequence_operations import find_unique_symbols
+from app.ui import input_sequence, menu_add_remove
 
 
 def main():
     """Главная функция программы"""
     print("=" * 60)
-    print("Лабораторная работа: Сложение многочленов")
-    print("Вариант 4: Линейный односвязный список")
+    print("Лабораторная работа: Поиск уникальных символов")
+    print("Вариант 3: Линейный односвязный список")
     print("=" * 60)
     
-    poly_q = None
-    poly_r = None
-    poly_p = None
+    original_sequence = None
+    unique_sequence = None
     
     while True:
         print("\n" + "=" * 60)
         print("ГЛАВНОЕ МЕНЮ")
         print("=" * 60)
-        print("1. Ввести многочлен q")
-        print("2. Ввести многочлен r")
-        print("3. Добавить/удалить элемент в многочлен q")
-        print("4. Добавить/удалить элемент в многочлен r")
-        print("5. Вычислить сумму многочленов (p = q + r)")
-        print("6. Показать все многочлены")
-        print("7. Выход")
+        print("1. Ввести последовательность символов")
+        print("2. Добавить/удалить элемент в последовательность")
+        print("3. Найти символы, входящие по одному разу")
+        print("4. Показать все последовательности")
+        print("5. Выход")
         
         choice = input("\nВыберите действие: ").strip()
         
         if choice == "1":
-            poly_q = input_polynomial("q")
-            print("\nМногочлен q:")
-            poly_q.display()
-            poly_q.display_with_degrees()
+            original_sequence = input_sequence()
+            print("\nИсходная последовательность:")
+            original_sequence.display()
+            original_sequence.display_detailed()
         
         elif choice == "2":
-            poly_r = input_polynomial("r")
-            print("\nМногочлен r:")
-            poly_r.display()
-            poly_r.display_with_degrees()
+            if original_sequence is None:
+                print("Сначала введите последовательность!")
+            else:
+                menu_add_remove(original_sequence, "исходная")
         
         elif choice == "3":
-            if poly_q is None:
-                print("Сначала введите многочлен q!")
+            if original_sequence is None:
+                print("Сначала введите последовательность!")
             else:
-                menu_add_remove(poly_q, "q")
+                unique_sequence = find_unique_symbols(original_sequence)
+                print("\n" + "=" * 60)
+                print("РЕЗУЛЬТАТ")
+                print("=" * 60)
+                print("\nИсходная последовательность:")
+                original_sequence.display()
+                original_sequence.display_detailed()
+                print("\nСимволы, входящие по одному разу:")
+                if unique_sequence.is_empty():
+                    print("Таких символов нет")
+                else:
+                    unique_sequence.display()
+                    unique_sequence.display_detailed()
         
         elif choice == "4":
-            if poly_r is None:
-                print("Сначала введите многочлен r!")
+            print("\n" + "=" * 60)
+            print("ВСЕ ПОСЛЕДОВАТЕЛЬНОСТИ")
+            print("=" * 60)
+            if original_sequence is not None:
+                print("\nИсходная последовательность:")
+                original_sequence.display()
+                original_sequence.display_detailed()
             else:
-                menu_add_remove(poly_r, "r")
+                print("\nИсходная последовательность: не введена")
+            
+            if unique_sequence is not None:
+                print("\nСимволы, входящие по одному разу:")
+                if unique_sequence.is_empty():
+                    print("Таких символов нет")
+                else:
+                    unique_sequence.display()
+                    unique_sequence.display_detailed()
+            else:
+                print("\nРезультирующая последовательность: не вычислена")
         
         elif choice == "5":
-            if poly_q is None or poly_r is None:
-                print("Сначала введите оба многочлена q и r!")
-            else:
-                poly_p = add_polynomials(poly_q, poly_r)
-                print("\n" + "=" * 60)
-                print("РЕЗУЛЬТАТ СЛОЖЕНИЯ")
-                print("=" * 60)
-                print("\nИсходный многочлен q:")
-                poly_q.display()
-                poly_q.display_with_degrees()
-                print("\nИсходный многочлен r:")
-                poly_r.display()
-                poly_r.display_with_degrees()
-                print("\nРезультирующий многочлен p = q + r:")
-                poly_p.display()
-                poly_p.display_with_degrees()
-        
-        elif choice == "6":
-            print("\n" + "=" * 60)
-            print("ВСЕ МНОГОЧЛЕНЫ")
-            print("=" * 60)
-            if poly_q is not None:
-                print("\nМногочлен q:")
-                poly_q.display()
-                poly_q.display_with_degrees()
-            else:
-                print("\nМногочлен q: не введен")
-            
-            if poly_r is not None:
-                print("\nМногочлен r:")
-                poly_r.display()
-                poly_r.display_with_degrees()
-            else:
-                print("\nМногочлен r: не введен")
-            
-            if poly_p is not None:
-                print("\nМногочлен p (результат):")
-                poly_p.display()
-                poly_p.display_with_degrees()
-            else:
-                print("\nМногочлен p: не вычислен")
-        
-        elif choice == "7":
             print("Выход из программы.")
             break
         
@@ -111,4 +92,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

@@ -5,100 +5,122 @@
 from app.linear_list import LinearList
 
 
-def input_polynomial(poly_name):
+def input_sequence():
     """
-    Ввод многочлена с клавиатуры
-    
-    Args:
-        poly_name: Имя многочлена (для отображения)
+    Ввод последовательности символов с клавиатуры
     
     Returns:
-        LinearList: Введенный многочлен
+        LinearList: Введенная последовательность
     """
-    print(f"\n=== Ввод многочлена {poly_name} ===")
-    poly = LinearList()
+    print("\n=== Ввод последовательности символов ===")
+    sequence = LinearList()
     
-    print("Введите элементы многочлена (коэффициент и степень).")
-    print("Для завершения ввода введите коэффициент 0 или нажмите Enter без ввода.")
+    print("Введите символы последовательности.")
+    print("Для завершения ввода нажмите Enter без ввода или введите пустую строку.")
+    print("Можно вводить по одному символу или строку целиком.")
     
     while True:
         try:
-            coeff_input = input("Введите коэффициент (или Enter для завершения): ").strip()
-            if not coeff_input:
+            user_input = input("Введите символ(ы) (или Enter для завершения): ").strip()
+            if not user_input:
                 break
             
-            coefficient = int(coeff_input)
-            if coefficient == 0:
-                break
+            # Если введена строка, добавляем каждый символ
+            for char in user_input:
+                sequence.add_element(char)
+                print(f"Добавлен символ: '{char}'")
             
-            degree_input = input("Введите степень: ").strip()
-            if not degree_input:
-                print("Степень не может быть пустой!")
-                continue
-            
-            degree = int(degree_input)
-            
-            if degree < 0:
-                print("Степень должна быть неотрицательной!")
-                continue
-            
-            poly.add_element(coefficient, degree)
-            print(f"Добавлен элемент: {coefficient}x^{degree}")
-            
-        except ValueError:
-            print("Ошибка! Введите целое число.")
         except KeyboardInterrupt:
             print("\nВвод прерван.")
             break
     
-    return poly
+    return sequence
 
 
-def menu_add_remove(poly, poly_name):
+def input_single_symbol():
+    """
+    Ввод одного символа
+    
+    Returns:
+        str: Введенный символ или None
+    """
+    try:
+        user_input = input("Введите символ: ").strip()
+        if len(user_input) > 0:
+            return user_input[0]  # Берем первый символ
+        return None
+    except (KeyboardInterrupt, EOFError):
+        return None
+
+
+def menu_add_remove(sequence, sequence_name):
     """
     Меню для добавления/удаления элементов
     
     Args:
-        poly: Многочлен для редактирования
-        poly_name: Имя многочлена (для отображения)
+        sequence: Список для редактирования
+        sequence_name: Имя списка (для отображения)
     """
     while True:
-        print(f"\n=== Работа с многочленом {poly_name} ===")
-        print("1. Добавить элемент")
-        print("2. Удалить элемент")
-        print("3. Показать многочлен")
-        print("4. Вернуться в главное меню")
+        print(f"\n=== Работа с последовательностью {sequence_name} ===")
+        print("1. Добавить символ в конец")
+        print("2. Добавить символ на позицию")
+        print("3. Удалить символ (первое вхождение)")
+        print("4. Удалить символ по позиции")
+        print("5. Показать последовательность")
+        print("6. Вернуться в главное меню")
         
         choice = input("Выберите действие: ").strip()
         
         if choice == "1":
-            try:
-                coefficient = int(input("Введите коэффициент: "))
-                degree = int(input("Введите степень: "))
-                if degree < 0:
-                    print("Степень должна быть неотрицательной!")
-                    continue
-                poly.add_element(coefficient, degree)
-                print(f"Элемент {coefficient}x^{degree} добавлен.")
-            except ValueError:
-                print("Ошибка! Введите целое число.")
+            symbol = input_single_symbol()
+            if symbol:
+                sequence.add_element(symbol)
+                print(f"Символ '{symbol}' добавлен в конец.")
+            else:
+                print("Ошибка! Введите символ.")
         
         elif choice == "2":
             try:
-                degree = int(input("Введите степень элемента для удаления: "))
-                poly.remove_element(degree)
-                print(f"Элемент со степенью {degree} удален.")
+                symbol = input_single_symbol()
+                if not symbol:
+                    print("Ошибка! Введите символ.")
+                    continue
+                position = int(input("Введите позицию (0 - начало): "))
+                if position < 0:
+                    print("Позиция должна быть неотрицательной!")
+                    continue
+                sequence.add_element_at_position(symbol, position)
+                print(f"Символ '{symbol}' добавлен на позицию {position}.")
             except ValueError:
                 print("Ошибка! Введите целое число.")
         
         elif choice == "3":
-            print(f"\nМногочлен {poly_name}:")
-            poly.display()
-            poly.display_with_degrees()
+            symbol = input_single_symbol()
+            if symbol:
+                sequence.remove_element(symbol)
+                print(f"Первое вхождение символа '{symbol}' удалено.")
+            else:
+                print("Ошибка! Введите символ.")
         
         elif choice == "4":
+            try:
+                position = int(input("Введите позицию для удаления: "))
+                if position < 0:
+                    print("Позиция должна быть неотрицательной!")
+                    continue
+                sequence.remove_at_position(position)
+                print(f"Элемент на позиции {position} удален.")
+            except ValueError:
+                print("Ошибка! Введите целое число.")
+        
+        elif choice == "5":
+            print(f"\nПоследовательность {sequence_name}:")
+            sequence.display()
+            sequence.display_detailed()
+        
+        elif choice == "6":
             break
         
         else:
             print("Неверный выбор!")
-

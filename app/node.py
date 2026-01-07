@@ -4,10 +4,8 @@
 
 
 class Node:
-    """Узел списка для хранения элемента многочлена (коэффициент и степень)"""
+    """Узел списка для хранения символа"""
     
-    def __init__(self, coefficient, degree):
-        self.coefficient = coefficient  # Коэффициент
-        self.degree = degree  # Степень
+    def __init__(self, data):
+        self.data = data  # Символ
         self.next = None  # Ссылка на следующий узел
-

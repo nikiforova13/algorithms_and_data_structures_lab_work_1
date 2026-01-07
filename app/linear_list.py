@@ -6,141 +6,144 @@ from app.node import Node
 
 
 class LinearList:
-    """Линейный односвязный список для представления многочлена"""
+    """Линейный односвязный список для представления последовательности символов"""
     
     def __init__(self):
-        self.head = None
+        self.head = None  # Голова списка
     
     def is_empty(self):
         """Проверка на пустоту списка"""
         return self.head is None
     
-    def add_element(self, coefficient, degree):
+    def add_element(self, data):
         """
-        Добавление элемента в список
-        Если коэффициент равен 0, элемент не добавляется
+        Добавление элемента в конец списка
         """
-        if coefficient == 0:
-            return
-        
-        new_node = Node(coefficient, degree)
+        new_node = Node(data)
         
         # Если список пуст
         if self.head is None:
             self.head = new_node
             return
         
-        # Если новый элемент имеет большую степень, вставляем в начало
-        if degree > self.head.degree:
+        # Находим последний элемент
+        current = self.head
+        while current.next is not None:
+            current = current.next
+        
+        # Добавляем новый элемент в конец
+        current.next = new_node
+    
+    def add_element_at_position(self, data, position):
+        """
+        Добавление элемента на определенную позицию (0 - начало)
+        """
+        new_node = Node(data)
+        
+        if position == 0:
             new_node.next = self.head
             self.head = new_node
             return
         
-        # Ищем место для вставки (список отсортирован по убыванию степени)
         current = self.head
-        while current.next is not None and current.next.degree > degree:
+        for i in range(position - 1):
+            if current is None:
+                return
             current = current.next
         
-        # Если элемент с такой степенью уже существует, складываем коэффициенты
-        if current.degree == degree:
-            current.coefficient += coefficient
-            if current.coefficient == 0:
-                self.remove_element(degree)
-        elif current.next is not None and current.next.degree == degree:
-            current.next.coefficient += coefficient
-            if current.next.coefficient == 0:
-                self.remove_element(degree)
-        else:
-            # Вставляем новый узел
+        if current is not None:
             new_node.next = current.next
             current.next = new_node
     
-    def remove_element(self, degree):
-        """Удаление элемента по степени"""
+    def remove_element(self, data):
+        """Удаление первого вхождения элемента"""
         if self.head is None:
             return
         
         # Если удаляем голову
-        if self.head.degree == degree:
+        if self.head.data == data:
             self.head = self.head.next
             return
         
         # Ищем элемент для удаления
         current = self.head
         while current.next is not None:
-            if current.next.degree == degree:
+            if current.next.data == data:
                 current.next = current.next.next
                 return
             current = current.next
     
-    def display(self):
-        """Вывод многочлена на экран с указанием степеней"""
+    def remove_at_position(self, position):
+        """Удаление элемента по позиции"""
         if self.head is None:
-            print("0")
             return
         
-        terms = []
+        if position == 0:
+            self.head = self.head.next
+            return
+        
         current = self.head
-        while current is not None:
-            coeff = current.coefficient
-            deg = current.degree
-            
-            if coeff == 0:
-                current = current.next
-                continue
-            
-            if deg == 0:
-                terms.append(f"{coeff}")
-            elif deg == 1:
-                if coeff == 1:
-                    terms.append("x")
-                elif coeff == -1:
-                    terms.append("-x")
-                else:
-                    terms.append(f"{coeff}x")
-            else:
-                if coeff == 1:
-                    terms.append(f"x^{deg}")
-                elif coeff == -1:
-                    terms.append(f"-x^{deg}")
-                else:
-                    terms.append(f"{coeff}x^{deg}")
-            
+        for i in range(position - 1):
+            if current is None or current.next is None:
+                return
             current = current.next
         
-        if not terms:
-            print("0")
-        else:
-            result = " + ".join(terms).replace(" + -", " - ")
-            print(result)
+        if current.next is not None:
+            current.next = current.next.next
     
-    def display_with_degrees(self):
-        """Вывод многочлена с явным указанием степеней каждого элемента"""
+    def display(self):
+        """Вывод списка на экран"""
         if self.head is None:
-            print("Многочлен: 0")
+            print("Список пуст")
             return
         
-        print("Многочлен:")
+        elements = []
         current = self.head
         while current is not None:
-            print(f"  Коэффициент: {current.coefficient}, Степень: {current.degree}")
+            elements.append(str(current.data))
             current = current.next
+        
+        print(" ".join(elements))
+        print(f"Длина списка: {len(elements)}")
+    
+    def display_detailed(self):
+        """Вывод списка с указанием позиций"""
+        if self.head is None:
+            print("Список пуст")
+            return
+        
+        print("Список:")
+        current = self.head
+        position = 0
+        while current is not None:
+            print(f"  Позиция {position}: '{current.data}'")
+            current = current.next
+            position += 1
     
     def to_list(self):
-        """Преобразование списка в обычный список для удобства работы"""
+        """Преобразование списка в обычный список"""
         result = []
         current = self.head
         while current is not None:
-            result.append((current.coefficient, current.degree))
+            result.append(current.data)
             current = current.next
         return result
     
-    def copy(self):
-        """Создание копии списка"""
-        new_list = LinearList()
+    def count_occurrences(self, data):
+        """Подсчет количества вхождений элемента"""
+        count = 0
         current = self.head
         while current is not None:
-            new_list.add_element(current.coefficient, current.degree)
+            if current.data == data:
+                count += 1
             current = current.next
-        return new_list
-
+        return count
+    
+    def get_length(self):
+        """Получение длины списка"""
+        count = 0
+        current = self.head
+        while current is not None:
+            count += 1
+            current = current.next
+        return count
